@@ -25,6 +25,23 @@ from src.data_loader import (
 from src.models import MLPForecaster, LSTMForecaster, GRUForecaster
 
 
+def _st_ver():
+    try:
+        parts = [int(p) for p in st.__version__.split(".")[:2]]
+        return (parts[0], parts[1])
+    except Exception:
+        return (1, 50)
+
+
+_ST_VER = _st_ver()
+_STRETCH_KW = {"width": "stretch"} if _ST_VER >= (1, 50) else {"use_container_width": True}
+_IMG_STRETCH_KW = (
+    {"width": "stretch"}
+    if _ST_VER >= (1, 50)
+    else ({"use_container_width": True} if _ST_VER >= (1, 40) else {"use_column_width": True})
+)
+
+
 # ---------------------------------------------------------------------------
 # ICONIFY SVG HELPER (Figma-Compatible Clean Vector Icons)
 # ---------------------------------------------------------------------------
@@ -349,7 +366,7 @@ def main():
             margin=dict(l=20, r=20, t=40, b=20),
             hovermode="x unified",
         )
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, **_STRETCH_KW)
 
         # Weather telemetry context chart
         with st.expander("View Synchronized Weather Telemetry (Irradiance, Wind Speed & Temperature)"):
@@ -361,7 +378,7 @@ def main():
             wfig.update_yaxes(title_text="Solar Irradiance (W/m²)", secondary_y=False)
             wfig.update_yaxes(title_text="Wind Speed (m/s)", secondary_y=True)
             wfig.update_layout(height=300, margin=dict(l=20, r=20, t=20, b=20), hovermode="x unified")
-            st.plotly_chart(wfig, width="stretch")
+            st.plotly_chart(wfig, **_STRETCH_KW)
 
     # ==========================================
     # TAB 2: INTERACTIVE WHAT-IF WEATHER SIMULATOR
@@ -439,7 +456,7 @@ def main():
             "Solar Forecast (MW)": "{:.2f}",
             "Wind Forecast (MW)": "{:.2f}",
             "Total Hybrid (MW)": "{:.2f}",
-        }), width="stretch")
+        }), **_STRETCH_KW)
 
     # ==========================================
     # TAB 3: LIVE GLOBAL REGION FORECASTER
@@ -515,7 +532,7 @@ def main():
             yaxis_title="Predicted Generation (MW)",
             hovermode="x unified",
         )
-        st.plotly_chart(lfig, width="stretch")
+        st.plotly_chart(lfig, **_STRETCH_KW)
 
     # ==========================================
     # TAB 4: EVALUATION, BASELINES & 3 FAILURE CASES
@@ -543,18 +560,18 @@ def main():
                 "Wind MAE (MW)": "{:.2f}", "Wind RMSE (MW)": "{:.2f}", "Wind R²": "{:.4f}",
                 "Hybrid MAE (MW)": "{:.2f}", "Hybrid RMSE (MW)": "{:.2f}", "Hybrid R²": "{:.4f}",
             }).highlight_min(subset=["Solar MAE (MW)", "Wind MAE (MW)", "Hybrid MAE (MW)", "Hybrid RMSE (MW)"], color="#d1fae5"),
-            width="stretch",
+            **_STRETCH_KW,
         )
 
         c_left, c_right = st.columns(2)
         with c_left:
             st.markdown("##### Training vs. Validation Loss Curves")
             if os.path.exists("outputs/learning_curves.png"):
-                st.image("outputs/learning_curves.png", width="stretch")
+                st.image("outputs/learning_curves.png", **_IMG_STRETCH_KW)
         with c_right:
             st.markdown("##### Model Error Comparison (MAE & RMSE)")
             if os.path.exists("outputs/metrics_comparison.png"):
-                st.image("outputs/metrics_comparison.png", width="stretch")
+                st.image("outputs/metrics_comparison.png", **_IMG_STRETCH_KW)
 
         st.markdown("---")
         st.subheader("Documented Meteorological Failure Cases (3 Required Cases)")
@@ -580,7 +597,7 @@ def main():
                 col_img, col_txt = st.columns([1, 2])
                 with col_img:
                     meta = unsplash_cases.get(idx_fc, unsplash_cases[1])
-                    st.image(meta["img"], caption=meta["label"], width="stretch")
+                    st.image(meta["img"], caption=meta["label"], **_IMG_STRETCH_KW)
                 with col_txt:
                     st.markdown(f"- **Timestamp:** `{fc['timestamp']}`")
                     st.markdown(f"- **Actual Output vs. Prediction:** `{fc['actual_mw']:.1f} MW` actual vs. `{fc['lstm_pred_mw']:.1f} MW` predicted (Peak Error: `{fc['peak_error_mw']:.1f} MW`)")
@@ -588,7 +605,7 @@ def main():
                     st.markdown(f"- **Engineering Mitigation:** {fc['mitigation']}")
 
         if os.path.exists("outputs/failure_cases.png"):
-            st.image("outputs/failure_cases.png", caption="Three Specific Failure Cases Analyzed on the Chronological Test Split", width="stretch")
+            st.image("outputs/failure_cases.png", caption="Three Specific Failure Cases Analyzed on the Chronological Test Split", **_IMG_STRETCH_KW)
 
 
 if __name__ == "__main__":
