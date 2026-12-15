@@ -349,7 +349,7 @@ def main():
 
         fig = go.Figure()
         fig.add_trace(go.Scatter(x=sub_df["timestamp"], y=actual_series, name="Actual Generation",
-                                 line=dict(color="#111827", width=3)))
+                                 line=dict(color="#f59e0b", width=3.2)))
         fig.add_trace(go.Scatter(x=sub_df["timestamp"], y=naive_series, name="Naive Baseline (t-24)",
                                  line=dict(color="#9ca3af", width=1.6, dash="dot")))
         fig.add_trace(go.Scatter(x=sub_df["timestamp"], y=mlp_series, name="PyTorch MLP",
